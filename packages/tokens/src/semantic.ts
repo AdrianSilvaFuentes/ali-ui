@@ -8,8 +8,10 @@
 
 import { toOklch } from "./color.ts";
 import {
+  black,
   blue,
   duration as durationScale,
+  electric,
   fontFamily,
   fontSize,
   fontWeight as fontWeightScale,
@@ -19,7 +21,9 @@ import {
   neutralDark,
   neutralLight,
   orange,
+  pink,
   primary,
+  purple,
   red,
   teal,
   yellow,
@@ -817,7 +821,18 @@ export const elevation = {
  * o atributo `data-brand` (veja o CSS gerado). Os tokens semânticos de status continuam os
  * mesmos: com marca vermelha, o erro continua vermelho.
  */
-export const brandPalettes = { teal, blue, green, orange, red, yellow } as const;
+export const brandPalettes = {
+  teal,
+  blue,
+  green,
+  orange,
+  red,
+  yellow,
+  pink,
+  purple,
+  electric,
+  black,
+} as const;
 
 export type BrandName = keyof typeof brandPalettes;
 
@@ -846,6 +861,24 @@ function rebrand(value: string, palette: Palette): string {
 }
 
 /**
+ * Paletas em que os degradês usam o mesmo passo do primary, e não a claridade mais parecida.
+ * No preto, pela claridade o degradê viraria um cinza médio; pelo passo, fica escuro de verdade.
+ * No roxo e no azul elétrico, pelo passo a cor fica viva (pela claridade, puxava pro pastel).
+ * As cores (texto, fundos) continuam pela claridade, pra manter o contraste.
+ */
+export const stepGradientBrands: ReadonlySet<BrandName> = new Set<BrandName>([
+  "purple",
+  "electric",
+  "black",
+]);
+
+/** A cor do mesmo passo em outra paleta (ex.: primary[700] → palette[700]). */
+function sameStep(value: string, palette: Palette): string {
+  const step = Object.entries(primary).find(([, v]) => v === value)?.[0];
+  return step && palette[step] ? palette[step] : value;
+}
+
+/**
  * Os tokens de cor e os degradês que vêm do primary, refeitos com outra paleta, cada um com a
  * cor de claridade mais parecida (veja `rebrand`). Os outros tokens não mudam.
  */
@@ -854,6 +887,7 @@ export function brandTokens(name: BrandName): {
   gradient: Partial<Record<GradientName, GradientToken>>;
 } {
   const palette = brandPalettes[name];
+  const gradientColor = stepGradientBrands.has(name) ? sameStep : rebrand;
   const colors = (Object.entries(color) as [ColorName, ColorToken][])
     .filter(([, token]) => primaryValues.has(token.light) || primaryValues.has(token.dark))
     .map(([key, token]) => [
@@ -864,7 +898,7 @@ export function brandTokens(name: BrandName): {
     .filter(([, token]) => primaryValues.has(token.from) || primaryValues.has(token.to))
     .map(([key, token]) => [
       key,
-      { ...token, from: rebrand(token.from, palette), to: rebrand(token.to, palette) },
+      { ...token, from: gradientColor(token.from, palette), to: gradientColor(token.to, palette) },
     ]);
   return { color: Object.fromEntries(colors), gradient: Object.fromEntries(gradients) };
 }

@@ -32,7 +32,7 @@ few components, each one with personality.
 
 | Group              | What's in it                                                                                                                                     |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Color primitives   | `neutral-light`, `neutral-dark`, brand `primary` (mint), and status scales `red`, `green`, `orange`, `yellow`, `blue`, 11 steps each (50 to 950) |
+| Color primitives   | `neutral-light`, `neutral-dark`, brand `primary` (mint), status scales `red`, `green`, `orange`, `yellow`, `blue`, and brand-only `pink`, `purple`, `electric`, `black`, 11 steps each (50 to 950) |
 | Surface            | `surface-sunken`, `surface`, `surface-raised`, `surface-overlay`                                                                                 |
 | Text, icon, border | `default`, `subtle`, `disabled`, `link`; `border-default`, `border-subtle`, `border-disabled`, `border-focus`                                    |
 | Spacing            | Tailwind CSS 4 numeric scale (`0` to `32`, 4px per step)                                                                                         |

@@ -64,6 +64,10 @@ const brandNames: Record<BrandName, string> = {
   orange: "Orange",
   red: "Red",
   yellow: "Yellow",
+  pink: "Pink",
+  purple: "Purple",
+  electric: "Electric blue",
+  black: "Black",
 };
 
 /** A cor de cada marca na bolinha do seletor: o início do degradê do botão primário. */

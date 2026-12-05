@@ -138,6 +138,66 @@ export const blue = {
   950: "#081935",
 } as const;
 
+/** Rosa vivo (pink): só cor de marca (data-brand="pink"). */
+export const pink = {
+  50: "#fff0f7",
+  100: "#ffdcee",
+  200: "#ffb8dd",
+  300: "#ff93cb",
+  400: "#ff6db8",
+  500: "#fb4aa4",
+  600: "#f02a90",
+  700: "#d0187a",
+  800: "#a81265",
+  900: "#800d4f",
+  950: "#560838",
+} as const;
+
+/** Roxo (purple): só cor de marca (data-brand="purple"). */
+export const purple = {
+  50: "#f7f2ff",
+  100: "#ede2ff",
+  200: "#dcc7ff",
+  300: "#c7a6ff",
+  400: "#b084ff",
+  500: "#9a63fb",
+  600: "#8545f0",
+  700: "#6f32d6",
+  800: "#5826ab",
+  900: "#411c80",
+  950: "#2a1256",
+} as const;
+
+/** Azul elétrico (electric): azul mais saturado que o `blue`, só cor de marca. */
+export const electric = {
+  50: "#eef3ff",
+  100: "#dbe6ff",
+  200: "#b8ccff",
+  300: "#92afff",
+  400: "#6b8fff",
+  500: "#4a70ff",
+  600: "#2f55ff",
+  700: "#2e5cff",
+  800: "#2140e0",
+  900: "#1a2fb0",
+  950: "#111d70",
+} as const;
+
+/** Preto (black): cinzas frios, só cor de marca. Os degradês usam o mesmo passo (veja `stepGradientBrands`), como no roxo e no azul elétrico. */
+export const black = {
+  50: "#f6f7f8",
+  100: "#e9ebee",
+  200: "#d3d7dc",
+  300: "#b6bcc4",
+  400: "#959ca6",
+  500: "#757d88",
+  600: "#5a616b",
+  700: "#3d434b",
+  800: "#2a2f35",
+  900: "#1b1f24",
+  950: "#0e1013",
+} as const;
+
 /**
  * Famílias de fonte. A DM Sans (licença OFL) vem do pacote @fontsource-variable/dm-sans,
  * carregado em tokens.css; as outras fontes são reservas caso ela não carregue.
