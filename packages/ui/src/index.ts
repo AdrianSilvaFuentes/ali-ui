@@ -13,6 +13,11 @@ export {
   formatFileSize,
 } from "./file-upload/FileUpload.tsx";
 export { Flag, type FlagProps } from "./flag/Flag.tsx";
+export {
+  IconButton,
+  type IconButtonProps,
+  iconButtonVariants,
+} from "./icon-button/IconButton.tsx";
 export { Input, type InputProps, inputVariants } from "./input/Input.tsx";
 export { cn } from "./lib/cn.ts";
 export {

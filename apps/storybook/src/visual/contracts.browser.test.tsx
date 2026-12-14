@@ -12,6 +12,7 @@ import {
   Combobox,
   FileUpload,
   Flag,
+  IconButton,
   Input,
   MultiSelect,
   NumberInput,
@@ -94,6 +95,21 @@ describe("Button", () => {
     );
     expect(height(button)).toBe(h);
     expect(style(button).paddingLeft).toBe(px);
+    expect(style(button).borderTopLeftRadius).toBe(radius);
+    expect(square(get(button, "svg"))).toBe(icon);
+  });
+});
+
+describe("IconButton", () => {
+  test.each([
+    ["sm", 32, "8px", 16],
+    ["md", 40, "12px", 20],
+  ] as const)("%s", (s, box, radius, icon) => {
+    const button = get(
+      render(<IconButton size={s} aria-label="Criar" icon={<IconPlus />} />),
+      "button",
+    );
+    expect(square(button)).toBe(box);
     expect(style(button).borderTopLeftRadius).toBe(radius);
     expect(square(get(button, "svg"))).toBe(icon);
   });
