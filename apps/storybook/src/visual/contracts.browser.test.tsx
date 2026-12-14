@@ -20,6 +20,7 @@ import {
   MenuItem,
   MultiSelect,
   NumberInput,
+  Panel,
   RadioGroup,
   RadioGroupItem,
   SegmentedControl,
@@ -195,6 +196,59 @@ describe("List multiline e extra", () => {
       ),
     ).toBe(6);
     expect(style(extra).paddingBottom).toBe("16px");
+  });
+});
+
+describe("Panel", () => {
+  test("canto e respiro de 16px; ícone de 24px a 8px do título de 20px; ação sm a 16px; rodapé de largura total", () => {
+    const scope = render(
+      <div className="w-[438px]">
+        <Panel
+          icon={<IconStar />}
+          title="Titulo do painel"
+          description="Descrição sobre as informações que se encontram aqui"
+          action={
+            <Button variant="ghost" size="sm">
+              Ver todos
+            </Button>
+          }
+          footer={<Button variant="secondary">Button secondary</Button>}
+        >
+          <p>Conteúdo</p>
+        </Panel>
+      </div>,
+    );
+    const panel = get(scope, "section");
+    expect(style(panel).borderTopLeftRadius).toBe("16px");
+    expect(style(panel).paddingTop).toBe("16px");
+    expect(style(panel).paddingLeft).toBe("16px");
+    expect(style(panel).rowGap).toBe("16px");
+    const icon = get(panel, "svg");
+    const title = get(panel, "h2");
+    expect(square(icon)).toBe(24);
+    expect(style(title).fontSize).toBe("20px");
+    expect(
+      Math.round(title.getBoundingClientRect().left - icon.getBoundingClientRect().right),
+    ).toBe(8);
+    const [action, footer] = [...panel.querySelectorAll("button")];
+    expect(height(action as Element)).toBe(32);
+    expect(
+      Math.round(
+        (action as Element).getBoundingClientRect().left -
+          (title.parentElement as HTMLElement).getBoundingClientRect().right,
+      ),
+    ).toBe(16);
+    // A descrição fica 8px embaixo da linha do título (que tem a altura do botão, 32px).
+    const description = get(panel, "p");
+    expect(
+      Math.round(
+        description.getBoundingClientRect().top -
+          (action as Element).getBoundingClientRect().bottom,
+      ),
+    ).toBe(8);
+    // O rodapé ocupa a largura de dentro do painel (438 − 2 de contorno − 32 de respiro).
+    expect(size(footer as Element).width).toBe(404);
+    expect(height(footer as Element)).toBe(40);
   });
 });
 
