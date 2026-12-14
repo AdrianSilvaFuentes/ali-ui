@@ -105,7 +105,7 @@ describe("Button", () => {
 });
 
 describe("List", () => {
-  test("linha com 12px em cima; Avatar quadrado lg de 40px com ícone de 24px; selo de 20px; título de 16px", () => {
+  test("linha com 16px em cima e embaixo; Avatar quadrado lg de 40px com ícone de 24px; selo de 20px; título de 16px", () => {
     const scope = render(
       <div className="w-[373px]">
         <List>
@@ -135,7 +135,8 @@ describe("List", () => {
     const row = get(scope, "button");
     const media = get(row, ":scope > span:first-child");
     const box = get(media, ":scope > span:first-child");
-    expect(style(row).paddingTop).toBe("12px");
+    expect(style(row).paddingTop).toBe("16px");
+    expect(style(row).paddingBottom).toBe("16px");
     expect(style(row).paddingLeft).toBe("0px");
     expect(size(media)).toEqual({ width: 44, height: 40 });
     expect(square(box)).toBe(40);
