@@ -32,8 +32,16 @@ export interface ListItemProps
    * cor do fundo da linha, que o recorta da mídia.
    */
   mediaBadge?: ReactNode;
-  /** O nome do item, na primeira linha. Corta com "…" quando não cabe. */
+  /**
+   * O nome do item, na primeira linha. Corta com "…" quando não cabe; com `multiline`, quebra
+   * linha. Pode ser uma frase com partes em pesos diferentes: `<><b>Lucas</b> lançou Mercado</>`.
+   */
   title: ReactNode;
+  /**
+   * Para linhas de texto longo, como uma frase do histórico: o título e a descrição quebram linha
+   * em vez de cortar, e a mídia, o valor e a ação se alinham ao topo.
+   */
+  multiline?: boolean;
   /** Ao lado do título, a 6px, uma Badge sm de status. Nunca encolhe: o título corta antes. */
   badge?: ReactNode;
   /**
@@ -48,9 +56,10 @@ export interface ListItemProps
    * A cor do valor: `default`; `success` para dinheiro que entra (+R$ 800,00); `caution` para algo
    * em aberto, como um empréstimo a receber; `struck` (riscado e apagado) para o que já foi
    * resolvido ou desfeito, como um empréstimo recebido ou um estorno. A cor nunca é o único aviso:
-   * diga o estado no texto da linha (uma Badge ou o detalhe do valor).
+   * diga o estado no texto da linha (uma Badge ou o detalhe do valor). `danger` para o que tira
+   * ou piora, como um saldo que diminui (− R$ 50,00).
    */
-  valueTone?: "default" | "success" | "caution" | "struck";
+  valueTone?: "default" | "success" | "caution" | "danger" | "struck";
   /**
    * Embaixo do valor, em texto menor e apagado, também com ícone de 12px:
    * `<><IconUsers /> Casal</>`. Com uma lista, os itens ganham "·" entre eles.
@@ -61,6 +70,17 @@ export interface ListItemProps
    * um Button sm "Recebi".
    */
   action?: ReactNode;
+  /**
+   * Conteúdo embaixo da linha, alinhado ao começo do texto, como um "Ver o que mudou" que abre uma
+   * lista de mudanças. Fica fora da área de toque da linha, então pode ter os próprios botões.
+   */
+  extra?: ReactNode;
+  /**
+   * A linha está sendo arrastada: ela sobe (fundo de sobreposição, sombra e canto), por cima das
+   * outras. Para reordenar, passe o `ref` e o `style` do arrastar (o do dnd-kit, por exemplo) ao
+   * ListItem e ponha a alça na `action`: um IconButton sm com o ícone de alça.
+   */
+  dragging?: boolean;
   /** Torna a linha um botão: tocar nela abre os detalhes, por exemplo. */
   onClick?: MouseEventHandler<HTMLButtonElement>;
   /**
@@ -83,6 +103,7 @@ const valueTones = {
   default: "text-default",
   success: "text-success",
   caution: "text-caution",
+  danger: "text-danger",
   struck: "text-subtle line-through",
 } as const;
 
@@ -116,12 +137,15 @@ export function ListItem({
   media,
   mediaBadge,
   title,
+  multiline = false,
   badge,
   description,
   value,
   valueTone = "default",
   valueDescription,
   action,
+  extra,
+  dragging = false,
   onClick,
   asChild = false,
   children,
@@ -130,7 +154,8 @@ export function ListItem({
   const interactive = asChild || Boolean(onClick);
   const rowClass = cn(
     // 16px em cima e embaixo, nada dos lados; 12px entre os blocos.
-    "flex min-w-0 flex-1 items-center gap-3 py-4 text-left",
+    "flex min-w-0 flex-1 gap-3 py-4 text-left",
+    multiline ? "items-start" : "items-center",
     interactive && [
       // O cursor de clique fica só no título (abaixo), não na linha toda.
       "cursor-default",
@@ -158,9 +183,13 @@ export function ListItem({
       ) : null}
       {/* Bloco do meio: título (com badge) e descrição, 6px entre as linhas. */}
       <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span className="flex min-w-0 items-center gap-1.5">
+        <span className={cn("flex min-w-0 gap-1.5", multiline ? "items-start" : "items-center")}>
           <span
-            className={cn("truncate text-label-lg text-default", interactive && "cursor-pointer")}
+            className={cn(
+              "text-label-lg text-default",
+              multiline ? "min-w-0 text-pretty" : "truncate",
+              interactive && "cursor-pointer",
+            )}
           >
             {title}
           </span>
@@ -169,7 +198,12 @@ export function ListItem({
         </span>
         {description ? " " : null}
         {description ? (
-          <span className={cn(secondLine, "overflow-hidden whitespace-nowrap")}>
+          <span
+            className={cn(
+              secondLine,
+              multiline ? "flex-wrap" : "overflow-hidden whitespace-nowrap",
+            )}
+          >
             <Parts>{description}</Parts>
           </span>
         ) : null}
@@ -192,28 +226,53 @@ export function ListItem({
     </>
   );
 
+  const row = asChild ? (
+    <Slot className={rowClass}>
+      {content}
+      <Slottable>{children}</Slottable>
+    </Slot>
+  ) : onClick ? (
+    <button type="button" onClick={onClick} className={rowClass}>
+      {content}
+    </button>
+  ) : (
+    <div className={rowClass}>{content}</div>
+  );
+  // A ação fica na altura do título quando a linha é alta (multiline): 16px de cima, como o texto.
+  const actionNode = action ? (
+    <span className={cn("flex shrink-0", multiline && "self-start pt-4")}>{action}</span>
+  ) : null;
+
   return (
     <li
+      data-dragging={dragging || undefined}
       className={cn(
         // Sem hover nem canto: a linha sempre fica dentro de uma lista ou de um painel.
         "flex items-center gap-3",
+        extra && "flex-col items-stretch gap-0",
+        // Arrastando: sobe por cima das outras, como uma folha solta.
+        dragging && "relative z-10 rounded-lg bg-surface-overlay shadow-overlay",
         className,
       )}
       {...props}
     >
-      {asChild ? (
-        <Slot className={rowClass}>
-          {content}
-          <Slottable>{children}</Slottable>
-        </Slot>
-      ) : onClick ? (
-        <button type="button" onClick={onClick} className={rowClass}>
-          {content}
-        </button>
+      {extra ? (
+        <>
+          <div className="flex items-center gap-3">
+            {row}
+            {actionNode}
+          </div>
+          {/* Embaixo, a 6px da descrição e alinhado com o texto (depois dos 44px da mídia e 12px). */}
+          <div data-slot="extra" className={cn("-mt-2.5 pb-4", media && "pl-14")}>
+            {extra}
+          </div>
+        </>
       ) : (
-        <div className={rowClass}>{content}</div>
+        <>
+          {row}
+          {actionNode}
+        </>
       )}
-      {action ? <span className="flex shrink-0">{action}</span> : null}
     </li>
   );
 }

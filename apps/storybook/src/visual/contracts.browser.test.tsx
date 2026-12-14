@@ -161,6 +161,43 @@ describe("List", () => {
   });
 });
 
+describe("List multiline e extra", () => {
+  test("texto longo quebra linha com a mídia no topo; o extra começa junto do texto, a 6px da descrição", () => {
+    const scope = render(
+      <div className="w-[320px]">
+        <List>
+          <ListItem
+            multiline
+            media={<Avatar size="lg" name="Lucas" />}
+            title="Lucas editou Mercado: mudou o valor e passou de Individual para Casal"
+            description={["10:32", "Gasto"]}
+            value="R$ 230,00"
+            extra={<p>Ver o que mudou</p>}
+          />
+        </List>
+      </div>,
+    );
+    const li = get(scope, "li");
+    const media = get(li, "[data-slot=media]");
+    const text = media.nextElementSibling as HTMLElement;
+    const title = get(text, ":scope > span:first-child > span");
+    // Quebrou linha: o título tem mais de uma linha de 16px (line-height do label-lg).
+    expect(title.getBoundingClientRect().height).toBeGreaterThan(30);
+    // A mídia fica no topo da linha, a 16px de cima.
+    expect(media.getBoundingClientRect().top - li.getBoundingClientRect().top).toBe(16);
+    const extra = get(li, "[data-slot=extra]");
+    const extraText = get(extra, "p");
+    expect(extraText.getBoundingClientRect().left).toBe(text.getBoundingClientRect().left);
+    const description = text.lastElementChild as HTMLElement;
+    expect(
+      Math.round(
+        extraText.getBoundingClientRect().top - description.getBoundingClientRect().bottom,
+      ),
+    ).toBe(6);
+    expect(style(extra).paddingBottom).toBe("16px");
+  });
+});
+
 describe("Menu", () => {
   test("lista com canto de 12px; item com canto de 8px e ícone de 16px", () => {
     render(
