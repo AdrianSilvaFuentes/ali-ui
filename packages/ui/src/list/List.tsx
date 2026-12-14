@@ -129,8 +129,8 @@ export function ListItem({
 }: ListItemProps) {
   const interactive = asChild || Boolean(onClick);
   const rowClass = cn(
-    // 12px em cima e embaixo, nada dos lados; 12px entre os blocos.
-    "flex min-w-0 flex-1 items-center gap-3 py-3 text-left",
+    // 16px em cima e embaixo, nada dos lados; 12px entre os blocos.
+    "flex min-w-0 flex-1 items-center gap-3 py-4 text-left",
     interactive && [
       // O cursor de clique fica só no título (abaixo), não na linha toda.
       "cursor-default",
