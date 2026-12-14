@@ -45,6 +45,30 @@ describe("Avatar", () => {
     expect(avatar.querySelector("svg")).toBeTruthy();
   });
 
+  it("com icon, mostra o ícone no lugar das iniciais, e o nome continua sendo o da imagem", () => {
+    render(<Avatar name="Transporte" icon={<svg data-testid="icon" />} />);
+    const avatar = screen.getByRole("img", { name: "Transporte" });
+    expect(avatar.textContent).toBe("");
+    expect(avatar.contains(screen.getByTestId("icon"))).toBe(true);
+  });
+
+  it("o icon vai num espaço do tamanho do ícone, que faz o ícone ou a imagem ocupá-lo todo", () => {
+    const { container } = render(
+      <Avatar shape="square" size="lg" icon={<img alt="" src="x.png" />} />,
+    );
+    const slot = container.querySelector("[data-slot=avatar-icon]") as HTMLElement;
+    expect(slot.className).toContain("[&>img]:size-full");
+    expect(slot.className).toContain("[&>svg]:size-full");
+    expect((container.firstElementChild as HTMLElement).className).toContain(
+      "[&_[data-slot=avatar-icon]]:size-6",
+    );
+  });
+
+  it("com icon e sem nome, é decorativo", () => {
+    const { container } = render(<Avatar shape="square" size="xl" icon={<svg />} />);
+    expect((container.firstElementChild as HTMLElement).getAttribute("aria-hidden")).toBe("true");
+  });
+
   it("com foto que ainda não carregou (ou falhou), mostra as iniciais", () => {
     // No jsdom, a imagem nunca carrega: é o mesmo caminho de uma foto que falhou.
     render(<Avatar name="Lia Martins" src="/avatar-sample.png" />);

@@ -1,7 +1,7 @@
 import { Fallback, Image, Root } from "@radix-ui/react-avatar";
 import { IconUser } from "@tabler/icons-react";
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 
 /**
@@ -22,12 +22,13 @@ export const avatarVariants = cva(
   {
     variants: {
       // Iniciais perto de 40% do avatar; o ícone de pessoa, perto de 65%.
+      // O espaço do ícone (icon) tem o mesmo tamanho do ícone de pessoa.
       size: {
-        xs: "size-5 text-label-xs [&_svg]:size-3.5",
-        sm: "size-6 text-label-sm [&_svg]:size-4",
-        md: "size-8 text-label-md [&_svg]:size-5",
-        lg: "size-10 text-label-lg [&_svg]:size-6",
-        xl: "size-12 text-title-sm [&_svg]:size-8",
+        xs: "size-5 text-label-xs [&_svg]:size-3.5 [&_[data-slot=avatar-icon]]:size-3.5",
+        sm: "size-6 text-label-sm [&_svg]:size-4 [&_[data-slot=avatar-icon]]:size-4",
+        md: "size-8 text-label-md [&_svg]:size-5 [&_[data-slot=avatar-icon]]:size-5",
+        lg: "size-10 text-label-lg [&_svg]:size-6 [&_[data-slot=avatar-icon]]:size-6",
+        xl: "size-12 text-title-sm [&_svg]:size-8 [&_[data-slot=avatar-icon]]:size-8",
       },
       // Círculo (padrão) ou quadrado; o canto do quadrado diminui com o tamanho (abaixo).
       shape: {
@@ -62,14 +63,20 @@ export interface AvatarProps
   name?: string;
   /** Endereço da foto. Enquanto carrega, ou se falhar, aparecem as iniciais. */
   src?: string;
+  /**
+   * Um ícone ou uma imagem no lugar das iniciais, para algo que não é uma pessoa, como a categoria
+   * de um gasto ou o banco de uma fatura: `<Avatar shape="square" size="lg" icon={<IconCar />} />`
+   * ou `icon={<BankLogo bank="nubank" />}`. Ocupa o espaço do ícone de cada `size` (24px no lg).
+   */
+  icon?: ReactNode;
 }
 
 /**
  * Foto ou iniciais de uma pessoa, num círculo ou num quadrado (`shape`). Sem foto, mostra as iniciais do nome (uma letra
- * só no xs); sem nome, um ícone de pessoa. Para o leitor de tela, o avatar é uma imagem com o
+ * só no xs); sem nome, um ícone de pessoa; com `icon`, esse ícone. Para o leitor de tela, o avatar é uma imagem com o
  * nome da pessoa, nunca as iniciais soltas. Sem nome, é decorativo.
  */
-export function Avatar({ className, size, shape, name, src, ...props }: AvatarProps) {
+export function Avatar({ className, size, shape, name, src, icon, ...props }: AvatarProps) {
   const letters = initials(name, size === "xs" ? 1 : 2);
   const label = name?.trim() || undefined;
 
@@ -87,7 +94,18 @@ export function Avatar({ className, size, shape, name, src, ...props }: AvatarPr
        */}
       {src ? <Image src={src} alt={label ?? ""} className="size-full object-cover" /> : null}
       <Fallback aria-hidden="true" className="flex size-full items-center justify-center">
-        {letters || <IconUser aria-hidden="true" />}
+        {icon ? (
+          // O espaço do ícone: um quadrado do tamanho do ícone de pessoa (24px no lg), que recebe
+          // um ícone ou uma imagem, como o logo de um banco, e a faz ocupar o espaço todo.
+          <span
+            data-slot="avatar-icon"
+            className="flex shrink-0 items-center justify-center [&>img]:size-full [&>img]:object-contain [&>svg]:size-full"
+          >
+            {icon}
+          </span>
+        ) : (
+          letters || <IconUser aria-hidden="true" />
+        )}
       </Fallback>
     </Root>
   );
