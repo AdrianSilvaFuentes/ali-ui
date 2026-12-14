@@ -14,6 +14,8 @@ import {
   Flag,
   IconButton,
   Input,
+  Menu,
+  MenuItem,
   MultiSelect,
   NumberInput,
   RadioGroup,
@@ -97,6 +99,22 @@ describe("Button", () => {
     expect(style(button).paddingLeft).toBe(px);
     expect(style(button).borderTopLeftRadius).toBe(radius);
     expect(square(get(button, "svg"))).toBe(icon);
+  });
+});
+
+describe("Menu", () => {
+  test("lista com canto de 12px; item com canto de 8px e ícone de 16px", () => {
+    render(
+      <Menu open trigger={<button type="button">Abrir</button>}>
+        <MenuItem icon={<IconStar />}>Editar</MenuItem>
+      </Menu>,
+    );
+    const menu = get(document, "[role=menu]");
+    const item = get(menu, "[role=menuitem]");
+    expect(style(menu).borderTopLeftRadius).toBe("12px");
+    expect(style(item).borderTopLeftRadius).toBe("8px");
+    expect(style(item).paddingLeft).toBe("10px");
+    expect(square(get(item, "svg"))).toBe(16);
   });
 });
 

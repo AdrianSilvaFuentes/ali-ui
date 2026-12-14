@@ -36,6 +36,7 @@
     "@adriansilvafuentes/tokens": "workspace:*",
     "@radix-ui/react-avatar": "catalog:",
     "@radix-ui/react-checkbox": "catalog:",
+    "@radix-ui/react-dropdown-menu": "catalog:",
     "@radix-ui/react-label": "catalog:",
     "@radix-ui/react-popover": "catalog:",
     "@radix-ui/react-radio-group": "catalog:",
