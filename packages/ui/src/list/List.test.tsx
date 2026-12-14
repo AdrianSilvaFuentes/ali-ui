@@ -300,7 +300,7 @@ describe("arrastar", () => {
     );
     const [dragged, other] = screen.getAllByRole("listitem");
     expect(dragged?.dataset.dragging).toBe("true");
-    for (const c of ["bg-surface-overlay", "shadow-overlay", "z-10"])
+    for (const c of ["bg-surface-overlay", "shadow-overlay", "z-10", "-mx-4", "px-4"])
       expect(dragged?.className).toContain(c);
     expect(other?.dataset.dragging).toBeUndefined();
     expect(other?.className).not.toContain("shadow-overlay");

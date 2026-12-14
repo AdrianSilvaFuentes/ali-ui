@@ -370,7 +370,7 @@ export const Reorder: Story = {
     docs: {
       description: {
         story:
-          "Para arrastar, passe o ref e o style do arrastar (o do dnd-kit, por exemplo) ao ListItem e ponha a alça na action: um IconButton sm com IconGripVertical. Enquanto arrasta, dragging faz a linha subir: fundo de sobreposição, sombra e canto de 8px. Aqui, Provisões está sendo arrastada.",
+          "Para arrastar, passe o ref e o style do arrastar (o do dnd-kit, por exemplo) ao ListItem e ponha a alça na action: um IconButton sm com IconGripVertical. Enquanto arrasta, dragging faz a linha subir: fundo de sobreposição, sombra e canto de 8px. O fundo passa 16px de cada lado, então o texto e a alça não saem do lugar. Aqui, Provisões está sendo arrastada.",
       },
     },
   },

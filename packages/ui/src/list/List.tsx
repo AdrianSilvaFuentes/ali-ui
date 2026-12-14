@@ -77,7 +77,8 @@ export interface ListItemProps
   extra?: ReactNode;
   /**
    * A linha está sendo arrastada: ela sobe (fundo de sobreposição, sombra e canto), por cima das
-   * outras. Para reordenar, passe o `ref` e o `style` do arrastar (o do dnd-kit, por exemplo) ao
+   * outras. O fundo passa 16px de cada lado, para o texto não encostar na borda e não sair do
+   * lugar. Para reordenar, passe o `ref` e o `style` do arrastar (o do dnd-kit, por exemplo) ao
    * ListItem e ponha a alça na `action`: um IconButton sm com o ícone de alça.
    */
   dragging?: boolean;
@@ -250,8 +251,9 @@ export function ListItem({
         // Sem hover nem canto: a linha sempre fica dentro de uma lista ou de um painel.
         "flex items-center gap-3",
         extra && "flex-col items-stretch gap-0",
-        // Arrastando: sobe por cima das outras, como uma folha solta.
-        dragging && "relative z-10 rounded-lg bg-surface-overlay shadow-overlay",
+        // Arrastando: sobe por cima das outras, como uma folha solta. O fundo passa 16px dos lados
+        // (-mx-4 px-4), então o texto e a alça continuam no mesmo lugar e ganham respiro.
+        dragging && "relative z-10 -mx-4 rounded-lg bg-surface-overlay px-4 shadow-overlay",
         className,
       )}
       {...props}
