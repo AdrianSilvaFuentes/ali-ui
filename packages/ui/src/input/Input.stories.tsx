@@ -97,6 +97,19 @@ export const WithLabelInfo: Story = {
   args: { description: "Você pode trocar depois." },
 };
 
+export const Required: Story = {
+  name: "Obrigatório",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com required, um * na cor de erro aparece depois do label, e o leitor de tela ouve que o campo é obrigatório (aria-required). O navegador não valida sozinho: quem avisa o que falta é o formulário, com o error. Vale também para Textarea, NumberInput, Select, Combobox, MultiSelect, RadioGroup e SegmentedControl.",
+      },
+    },
+  },
+  args: { label: "Valor (R$)", labelInfo: undefined, required: true, placeholder: "0,00" },
+};
+
 export const WithIcon: Story = {
   name: "Com ícone",
   args: { iconLeft: "Mail" },

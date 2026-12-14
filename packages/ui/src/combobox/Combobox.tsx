@@ -45,6 +45,11 @@ export interface ComboboxProps extends VariantProps<typeof inputVariants> {
   label?: ReactNode;
   /** Ajuda extra num ícone de info no fim do label, que abre um Toggletip. Precisa de `label`. */
   labelInfo?: ReactNode;
+  /**
+   * Campo obrigatório: mostra um "*" vermelho depois do label e avisa o leitor de tela
+   * (`aria-required`). Não usa a validação do navegador: quem avisa o que falta é o formulário.
+   */
+  required?: boolean;
   /** Texto do campo vazio, como "Busque um país". */
   placeholder?: string;
   /** O aviso quando a busca não encontra nada. */
@@ -77,6 +82,7 @@ export function Combobox({
   size,
   label,
   labelInfo,
+  required,
   placeholder,
   emptyMessage = "Nenhuma opção encontrada",
   description,
@@ -202,7 +208,13 @@ export function Combobox({
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       {label ? (
-        <FieldLabel htmlFor={inputId} id={`${inputId}-label`} info={labelInfo} disabled={disabled}>
+        <FieldLabel
+          htmlFor={inputId}
+          id={`${inputId}-label`}
+          info={labelInfo}
+          required={required}
+          disabled={disabled}
+        >
           {label}
         </FieldLabel>
       ) : null}
@@ -240,6 +252,7 @@ export function Combobox({
               aria-autocomplete="list"
               aria-activedescendant={open && highlighted ? optionId(highlighted) : undefined}
               aria-invalid={invalid || undefined}
+              aria-required={required || undefined}
               aria-describedby={[descriptionId, errorId].filter(Boolean).join(" ") || undefined}
               autoComplete="off"
               disabled={disabled}

@@ -23,6 +23,11 @@ export interface NumberInputProps
   label?: ReactNode;
   /** Ajuda extra num ícone de info no fim do label, que abre um Toggletip. Precisa de `label`. */
   labelInfo?: ReactNode;
+  /**
+   * Campo obrigatório: mostra um "*" vermelho depois do label e avisa o leitor de tela
+   * (`aria-required`). Não usa a validação do navegador: quem avisa o que falta é o formulário.
+   */
+  required?: boolean;
   /** Texto de ajuda abaixo do campo, lido pelo leitor de tela junto com o label. */
   description?: ReactNode;
   /** Mensagem de erro. Marca o campo como inválido e aparece com ícone, não só em vermelho. */
@@ -67,6 +72,7 @@ export function NumberInput({
   size,
   label,
   labelInfo,
+  required,
   description,
   error,
   value,
@@ -189,7 +195,7 @@ export function NumberInput({
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       {label ? (
-        <FieldLabel htmlFor={inputId} info={labelInfo} disabled={disabled}>
+        <FieldLabel htmlFor={inputId} info={labelInfo} required={required} disabled={disabled}>
           {label}
         </FieldLabel>
       ) : null}
@@ -216,6 +222,7 @@ export function NumberInput({
           disabled={disabled}
           readOnly={readOnly}
           aria-invalid={invalid || undefined}
+          aria-required={required || undefined}
           aria-describedby={
             [describedBy, descriptionId, errorId].filter(Boolean).join(" ") || undefined
           }

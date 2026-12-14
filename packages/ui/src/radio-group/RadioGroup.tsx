@@ -23,6 +23,11 @@ export interface RadioGroupProps extends Omit<ComponentProps<typeof Root>, "asCh
   label?: ReactNode;
   /** Ajuda extra num ícone de info no fim do título, que abre um Toggletip. */
   labelInfo?: ReactNode;
+  /**
+   * Campo obrigatório: mostra um "*" vermelho depois do label e avisa o leitor de tela
+   * (`aria-required`). Não usa a validação do navegador: quem avisa o que falta é o formulário.
+   */
+  required?: boolean;
   /** Texto de ajuda abaixo das opções, lido pelo leitor de tela junto com o grupo. */
   description?: ReactNode;
   /** Mensagem de erro. Substitui a ajuda, aparece com ícone e deixa as bolinhas em vermelho. */
@@ -41,6 +46,7 @@ export function RadioGroup({
   className,
   label,
   labelInfo,
+  required,
   description,
   error,
   children,
@@ -60,7 +66,7 @@ export function RadioGroup({
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       {label ? (
-        <FieldLabel id={labelId} info={labelInfo} disabled={disabled}>
+        <FieldLabel id={labelId} info={labelInfo} required={required} disabled={disabled}>
           {label}
         </FieldLabel>
       ) : null}
@@ -70,6 +76,7 @@ export function RadioGroup({
           [describedBy, descriptionId, errorId].filter(Boolean).join(" ") || undefined
         }
         aria-invalid={invalid || undefined}
+        aria-required={required || undefined}
         data-invalid={invalid || undefined}
         disabled={disabled}
         orientation={orientation}

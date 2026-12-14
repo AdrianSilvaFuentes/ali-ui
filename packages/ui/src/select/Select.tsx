@@ -57,6 +57,11 @@ export interface SelectProps
   label?: ReactNode;
   /** Ajuda extra num ícone de info no fim do label, que abre um Toggletip. Precisa de `label`. */
   labelInfo?: ReactNode;
+  /**
+   * Campo obrigatório: mostra um "*" vermelho depois do label e avisa o leitor de tela
+   * (`aria-required`). Não usa a validação do navegador: quem avisa o que falta é o formulário.
+   */
+  required?: boolean;
   /** Texto do gatilho enquanto nada foi escolhido. Não substitui o label. */
   placeholder?: ReactNode;
   /** Texto de ajuda abaixo do campo, lido pelo leitor de tela junto com o label. */
@@ -82,6 +87,7 @@ export function Select({
   size,
   label,
   labelInfo,
+  required,
   placeholder,
   description,
   error,
@@ -102,7 +108,7 @@ export function Select({
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       {label ? (
-        <FieldLabel htmlFor={triggerId} info={labelInfo} disabled={disabled}>
+        <FieldLabel htmlFor={triggerId} info={labelInfo} required={required} disabled={disabled}>
           {label}
         </FieldLabel>
       ) : null}
@@ -111,6 +117,7 @@ export function Select({
           id={triggerId}
           aria-label={ariaLabel}
           aria-invalid={invalid || undefined}
+          aria-required={required || undefined}
           aria-describedby={[descriptionId, errorId].filter(Boolean).join(" ") || undefined}
           data-invalid={invalid || undefined}
           className={cn(
