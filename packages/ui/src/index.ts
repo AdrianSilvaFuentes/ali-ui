@@ -21,6 +21,13 @@ export {
 export { Input, type InputProps, inputVariants } from "./input/Input.tsx";
 export { cn } from "./lib/cn.ts";
 export {
+  Menu,
+  MenuItem,
+  type MenuItemProps,
+  type MenuProps,
+  MenuSeparator,
+} from "./menu/Menu.tsx";
+export {
   MultiSelect,
   type MultiSelectOption,
   type MultiSelectProps,
