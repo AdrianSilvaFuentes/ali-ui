@@ -24,7 +24,7 @@ const DATA = {
     {
       "name": "colors/neutral-light/neutral-light-200",
       "type": "COLOR",
-      "value": "#ececec",
+      "value": "#f2f2f2",
       "scopes": [
         "ALL_SCOPES"
       ]
@@ -32,7 +32,7 @@ const DATA = {
     {
       "name": "colors/neutral-light/neutral-light-300",
       "type": "COLOR",
-      "value": "#dedede",
+      "value": "#e0e0e0",
       "scopes": [
         "ALL_SCOPES"
       ]
