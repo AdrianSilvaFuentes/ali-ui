@@ -1,5 +1,12 @@
 /** Componentes da Ali UI. */
 export { Avatar, type AvatarProps, avatarVariants, initials } from "./avatar/Avatar.tsx";
+export {
+  type BankId,
+  BankLogo,
+  type BankLogoProps,
+  bankLogoVariants,
+  banks,
+} from "./bank-logo/BankLogo.tsx";
 export { Badge, type BadgeProps, badgeVariants } from "./badge/Badge.tsx";
 export { Button, type ButtonProps, buttonVariants } from "./button/Button.tsx";
 export { Card, type CardProps, cardVariants } from "./card/Card.tsx";
