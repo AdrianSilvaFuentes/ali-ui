@@ -4,11 +4,11 @@ import type { ComponentProps } from "react";
 import { cn } from "../lib/cn.ts";
 
 /**
- * Bloco de conteúdo: uma superfície com contorno sutil e canto de 16px (radius-2xl), um degrau
- * acima dos 12px do campo e do botão md, porque o card os contém. Não é controle: sem hover,
- * sem foco e sem clique próprios. Quem é interativo é o que vai dentro dele.
+ * Bloco de conteúdo: uma superfície com contorno sutil e canto de 12px (radius-xl), como o
+ * campo e o botão md. Não é controle: sem hover, sem foco e sem clique próprios. Quem é
+ * interativo é o que vai dentro dele.
  */
-export const cardVariants = cva(["relative rounded-2xl border border-subtle text-default"], {
+export const cardVariants = cva(["relative rounded-xl border border-subtle text-default"], {
   variants: {
     variant: {
       // Elevado: a superfície raised, sombra mínima (xs) e o brilho fino no topo, como os

@@ -28,7 +28,7 @@ describe("Card", () => {
     expect(className).toContain("shadow-xs");
     expect(className).toContain("inset-shadow-highlight");
     expect(className).toContain("p-4");
-    expect(className).toContain("rounded-2xl");
+    expect(className).toContain("rounded-xl");
     expect(className).toContain("border-subtle");
   });
 
@@ -70,7 +70,7 @@ describe("Card", () => {
     render(<Card className="max-w-sm">Conteúdo</Card>);
     const { className } = screen.getByText("Conteúdo");
     expect(className).toContain("max-w-sm");
-    expect(className).toContain("rounded-2xl");
+    expect(className).toContain("rounded-xl");
   });
 
   it("não tem violações de acessibilidade", async () => {
