@@ -14,6 +14,8 @@ import {
   Flag,
   IconButton,
   Input,
+  List,
+  ListItem,
   Menu,
   MenuItem,
   MultiSelect,
@@ -99,6 +101,62 @@ describe("Button", () => {
     expect(style(button).paddingLeft).toBe(px);
     expect(style(button).borderTopLeftRadius).toBe(radius);
     expect(square(get(button, "svg"))).toBe(icon);
+  });
+});
+
+describe("List", () => {
+  test("linha com 12px em cima; Avatar quadrado lg de 40px com ícone de 24px; selo de 20px; título de 16px", () => {
+    const scope = render(
+      <div className="w-[373px]">
+        <List>
+          <ListItem
+            media={<Avatar shape="square" size="lg" icon={<IconStar />} />}
+            mediaBadge={<Avatar size="xs" name="Lucas" />}
+            title="Lançamento"
+            description={[
+              "Nome",
+              <>
+                <IconStar /> Cartão
+              </>,
+              "Ontem",
+            ]}
+            value="R$ 5,19"
+            valueDescription="Casal"
+            onClick={() => {}}
+          />
+          <ListItem
+            media={<Avatar shape="square" size="lg" icon={<IconStar />} />}
+            title="Sem selo"
+            onClick={() => {}}
+          />
+        </List>
+      </div>,
+    );
+    const row = get(scope, "button");
+    const media = get(row, ":scope > span:first-child");
+    const box = get(media, ":scope > span:first-child");
+    expect(style(row).paddingTop).toBe("12px");
+    expect(style(row).paddingLeft).toBe("0px");
+    expect(size(media)).toEqual({ width: 44, height: 40 });
+    expect(square(box)).toBe(40);
+    expect(style(box).borderTopLeftRadius).toBe("8px");
+    expect(square(get(box, "[data-slot=avatar-icon]"))).toBe(24);
+    expect(square(get(box, "svg"))).toBe(24);
+    expect(square(get(media, ":scope > span:last-child > *"))).toBe(20);
+    expect(style(get(row, ".truncate")).fontSize).toBe("16px");
+    expect(square(get(row, ":scope > span:nth-child(2) svg"))).toBe(12);
+    // Sem selo, o bloco da mídia continua com 44px: o texto começa no mesmo lugar.
+    const [withBadge, withoutBadge] = [...scope.querySelectorAll("[data-slot=media]")];
+    expect(size(withoutBadge as Element)).toEqual({ width: 44, height: 40 });
+    const textLeft = (el: Element | undefined) =>
+      (el?.nextElementSibling as HTMLElement | null)?.getBoundingClientRect().left;
+    expect(textLeft(withoutBadge)).toBe(textLeft(withBadge));
+    // O "·" fica numa caixa própria, a 4px do texto de cada lado.
+    const dot = get(row, "[data-slot=divider]");
+    const before = dot.parentElement?.previousElementSibling as HTMLElement;
+    const after = dot.nextElementSibling as HTMLElement;
+    expect(dot.getBoundingClientRect().left - before.getBoundingClientRect().right).toBe(4);
+    expect(after.getBoundingClientRect().left - dot.getBoundingClientRect().right).toBe(4);
   });
 });
 
