@@ -15,8 +15,8 @@
 export const neutralLight = {
   50: "#ffffff",
   100: "#fafafa",
-  200: "#ececec",
-  300: "#dedede",
+  200: "#f2f2f2",
+  300: "#e0e0e0",
   400: "#8e8e8e",
   500: "#636363",
   600: "#545454",

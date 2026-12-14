@@ -5,7 +5,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 
 /**
- * O círculo do avatar. Sem foto, fundo readonly (um passo abaixo do neutral) com contorno
+ * O círculo do avatar. Sem foto, fundo neutral-subtle (o neutral-200) com contorno
  * suave, para o círculo aparecer em qualquer superfície, inclusive na opção em destaque de
  * uma lista. Sombra mínima (xs), a mesma dos controles.
  */
@@ -13,7 +13,7 @@ export const avatarVariants = cva(
   [
     "relative inline-flex shrink-0 items-center justify-center overflow-hidden",
     // Sombra fina na base, por dentro (shade): volume, como no Figma.
-    "bg-readonly text-subtle shadow-xs inset-shadow-shade select-none",
+    "bg-neutral-subtle text-subtle shadow-xs inset-shadow-shade select-none",
     // Contorno por dentro (inside, como no Figma): uma camada por cima, com o mesmo canto, para
     // o avatar medir exatamente o tamanho dele e o contorno ficar também sobre a foto.
     "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit]",

@@ -57,6 +57,11 @@ export interface MultiSelectProps extends VariantProps<typeof inputVariants> {
   label?: ReactNode;
   /** Ajuda extra num ícone de info no fim do label, que abre um Toggletip. Precisa de `label`. */
   labelInfo?: ReactNode;
+  /**
+   * Campo obrigatório: mostra um "*" vermelho depois do label e avisa o leitor de tela
+   * (`aria-required`). Não usa a validação do navegador: quem avisa o que falta é o formulário.
+   */
+  required?: boolean;
   /** Texto do campo enquanto nada foi escolhido. Não substitui o label. */
   placeholder?: ReactNode;
   /** Texto do campo de busca, dentro da lista. */
@@ -311,6 +316,7 @@ export function MultiSelect({
   size,
   label,
   labelInfo,
+  required,
   placeholder,
   searchPlaceholder = "Buscar opção",
   emptyMessage = "Nenhuma opção encontrada",
@@ -746,7 +752,7 @@ export function MultiSelect({
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       {label ? (
-        <FieldLabel id={labelId} info={labelInfo} disabled={disabled}>
+        <FieldLabel id={labelId} info={labelInfo} required={required} disabled={disabled}>
           {label}
         </FieldLabel>
       ) : null}
@@ -843,8 +849,15 @@ export function MultiSelect({
               ref={triggerRef}
               id={triggerId}
               disabled={disabled}
-              // O nome é o label mais o que está escolhido: "Ferramentas, Figma, Sketch".
-              aria-labelledby={label ? `${labelId} ${summaryId}` : undefined}
+              // O nome é o label mais o que está escolhido: "Ferramentas, Figma, Sketch". O
+              // gatilho é um botão, que não aceita aria-required: o obrigatório vai no nome.
+              aria-labelledby={
+                label
+                  ? [labelId, required ? `${triggerId}-required` : null, summaryId]
+                      .filter(Boolean)
+                      .join(" ")
+                  : undefined
+              }
               aria-label={label ? undefined : ariaLabel}
               aria-invalid={invalid || undefined}
               onKeyDown={(event) => {
@@ -861,6 +874,11 @@ export function MultiSelect({
                 "disabled:cursor-not-allowed",
               )}
             >
+              {required ? (
+                <span id={`${triggerId}-required`} className="sr-only">
+                  obrigatório
+                </span>
+              ) : null}
               <span id={summaryId} className="sr-only">
                 {summary || "Nenhuma opção escolhida"}
               </span>

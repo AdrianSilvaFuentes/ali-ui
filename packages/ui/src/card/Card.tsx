@@ -39,7 +39,8 @@ export interface CardProps extends ComponentProps<"div">, VariantProps<typeof ca
 }
 
 /**
- * Bloco que agrupa conteúdo relacionado sobre uma superfície. Dois estilos, raised (padrão) e
+ * Bloco que agrupa conteúdo relacionado sobre uma superfície, como uma métrica (Total do mês).
+ * Para a seção de uma página, com título, ação e rodapé, use o Panel. Dois estilos, raised (padrão) e
  * sunken, e quatro respiros: none, sm 12px, md 16px (padrão) e lg 20px.
  */
 export function Card({ className, variant, padding, asChild = false, ...props }: CardProps) {

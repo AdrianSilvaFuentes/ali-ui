@@ -20,6 +20,7 @@ import {
   MenuItem,
   MultiSelect,
   NumberInput,
+  Panel,
   RadioGroup,
   RadioGroupItem,
   SegmentedControl,
@@ -158,6 +159,96 @@ describe("List", () => {
     const after = dot.nextElementSibling as HTMLElement;
     expect(dot.getBoundingClientRect().left - before.getBoundingClientRect().right).toBe(4);
     expect(after.getBoundingClientRect().left - dot.getBoundingClientRect().right).toBe(4);
+  });
+});
+
+describe("List multiline e extra", () => {
+  test("texto longo quebra linha com a mídia no topo; o extra começa junto do texto, a 6px da descrição", () => {
+    const scope = render(
+      <div className="w-[320px]">
+        <List>
+          <ListItem
+            multiline
+            media={<Avatar size="lg" name="Lucas" />}
+            title="Lucas editou Mercado: mudou o valor e passou de Individual para Casal"
+            description={["10:32", "Gasto"]}
+            value="R$ 230,00"
+            extra={<p>Ver o que mudou</p>}
+          />
+        </List>
+      </div>,
+    );
+    const li = get(scope, "li");
+    const media = get(li, "[data-slot=media]");
+    const text = media.nextElementSibling as HTMLElement;
+    const title = get(text, ":scope > span:first-child > span");
+    // Quebrou linha: o título tem mais de uma linha de 16px (line-height do label-lg).
+    expect(title.getBoundingClientRect().height).toBeGreaterThan(30);
+    // A mídia fica no topo da linha, a 16px de cima.
+    expect(media.getBoundingClientRect().top - li.getBoundingClientRect().top).toBe(16);
+    const extra = get(li, "[data-slot=extra]");
+    const extraText = get(extra, "p");
+    expect(extraText.getBoundingClientRect().left).toBe(text.getBoundingClientRect().left);
+    const description = text.lastElementChild as HTMLElement;
+    expect(
+      Math.round(
+        extraText.getBoundingClientRect().top - description.getBoundingClientRect().bottom,
+      ),
+    ).toBe(6);
+    expect(style(extra).paddingBottom).toBe("16px");
+  });
+});
+
+describe("Panel", () => {
+  test("canto e respiro de 16px; ícone de 24px a 8px do título de 20px; ação sm a 16px; rodapé de largura total", () => {
+    const scope = render(
+      <div className="w-[438px]">
+        <Panel
+          icon={<IconStar />}
+          title="Titulo do painel"
+          description="Descrição sobre as informações que se encontram aqui"
+          action={
+            <Button variant="ghost" size="sm">
+              Ver todos
+            </Button>
+          }
+          footer={<Button variant="secondary">Button secondary</Button>}
+        >
+          <p>Conteúdo</p>
+        </Panel>
+      </div>,
+    );
+    const panel = get(scope, "section");
+    expect(style(panel).borderTopLeftRadius).toBe("16px");
+    expect(style(panel).paddingTop).toBe("16px");
+    expect(style(panel).paddingLeft).toBe("16px");
+    expect(style(panel).rowGap).toBe("16px");
+    const icon = get(panel, "svg");
+    const title = get(panel, "h2");
+    expect(square(icon)).toBe(24);
+    expect(style(title).fontSize).toBe("20px");
+    expect(
+      Math.round(title.getBoundingClientRect().left - icon.getBoundingClientRect().right),
+    ).toBe(8);
+    const [action, footer] = [...panel.querySelectorAll("button")];
+    expect(height(action as Element)).toBe(32);
+    expect(
+      Math.round(
+        (action as Element).getBoundingClientRect().left -
+          (title.parentElement as HTMLElement).getBoundingClientRect().right,
+      ),
+    ).toBe(16);
+    // A descrição fica 8px embaixo da linha do título (que tem a altura do botão, 32px).
+    const description = get(panel, "p");
+    expect(
+      Math.round(
+        description.getBoundingClientRect().top -
+          (action as Element).getBoundingClientRect().bottom,
+      ),
+    ).toBe(8);
+    // O rodapé ocupa a largura de dentro do painel (438 − 2 de contorno − 32 de respiro).
+    expect(size(footer as Element).width).toBe(404);
+    expect(height(footer as Element)).toBe(40);
   });
 });
 

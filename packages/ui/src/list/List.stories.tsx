@@ -6,7 +6,9 @@ import {
   IconBurger,
   IconCar,
   IconCheck,
+  IconChevronDown,
   IconDotsVertical,
+  IconGripVertical,
   IconHome,
   IconReportMoney,
   IconScissors,
@@ -15,7 +17,7 @@ import {
   IconUser,
   IconUsers,
 } from "@tabler/icons-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Avatar } from "../avatar/Avatar.tsx";
 import { Badge } from "../badge/Badge.tsx";
 import { BankLogo } from "../bank-logo/BankLogo.tsx";
@@ -38,7 +40,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Lista de itens com mídia, título, descrição, valor e uma ação. Serve para listas de gastos, contas, cartões e qualquer coisa que tenha nome e valor.\n\nO List é a lista solta: sem fundo, canto ou respiro dos lados, só uma linha fina (border-subtle) entre os itens. Ele vai dentro de um Card, junto do título do painel, para nenhum título ficar sobre o fundo da página.\n\nCada ListItem tem 16px em cima e embaixo e três blocos a 12px um do outro:\n\n- à esquerda, a mídia: um Avatar lg (40px), quadrado com um ícone ou um logo de 24px para uma coisa (Avatar shape square, size lg, icon) ou a foto de uma pessoa. O mediaBadge põe um selo no canto, como o Avatar xs de quem pagou;\n- no meio, o título em label-lg, com uma badge a 6px (uma Badge sm de status), e embaixo, a 6px, a descrição em body-sm apagado. Passe a descrição como lista e os itens ganham · entre eles; ícones e o BankLogo sm têm 12px e ficam a 4px do texto;\n- à direita, o valor em label-lg com números alinhados e, embaixo, um detalhe com ícone, como a divisão do gasto. O valueTone muda a cor do valor: success (verde) para dinheiro que entra, caution para algo em aberto e struck (riscado e apagado) para o que já foi resolvido ou desfeito.\n\nUma ação, como o IconButton sm de mais opções, fica no fim, fora da área de toque.\n\nCom onClick, a linha vira um botão; com asChild, um link. O cursor de clique aparece só sobre o título. Sem nenhum dos dois, é só leitura. A linha não tem hover nem canto, porque sempre fica dentro de uma lista ou de um painel; o foco aparece em volta dela. O leitor de tela lê o texto da linha inteira; a mídia e os · são decorativos.",
+          'Lista de itens com mídia, título, descrição, valor e uma ação. Serve para listas de gastos, contas, cartões e qualquer coisa que tenha nome e valor.\n\nO List é a lista solta: sem fundo, canto ou respiro dos lados, só uma linha fina (border-subtle) entre os itens. Ele vai dentro de um Card, junto do título do painel, para nenhum título ficar sobre o fundo da página.\n\nCada ListItem tem 16px em cima e embaixo e três blocos a 12px um do outro:\n\n- à esquerda, a mídia: um Avatar lg (40px), quadrado com um ícone ou um logo de 24px para uma coisa (Avatar shape square, size lg, icon) ou a foto de uma pessoa. O mediaBadge põe um selo no canto, como o Avatar xs de quem pagou;\n- no meio, o título em label-lg, com uma badge a 6px (uma Badge sm de status), e embaixo, a 6px, a descrição em body-sm apagado. Passe a descrição como lista e os itens ganham · entre eles; ícones e o BankLogo sm têm 12px e ficam a 4px do texto;\n- à direita, o valor em label-lg com números alinhados e, embaixo, um detalhe com ícone, como a divisão do gasto. O valueTone muda a cor do valor: success (verde) para dinheiro que entra, caution para algo em aberto, danger (vermelho) para o que tira ou piora e struck (riscado e apagado) para o que já foi resolvido ou desfeito.\n\nUma ação, como o IconButton sm de mais opções, fica no fim, fora da área de toque.\n\nPara texto longo, como as frases do histórico, multiline faz o título e a descrição quebrarem linha, e a mídia, o valor e a ação se alinham ao topo. O extra põe um conteúdo embaixo da linha, alinhado com o texto e fora da área de toque, como um "Ver o que mudou" que abre. Para reordenar arrastando, o ListItem recebe o ref e o style do arrastar, a alça vai na action e dragging faz a linha subir enquanto é arrastada.\n\nCom onClick, a linha vira um botão; com asChild, um link. O cursor de clique aparece só sobre o título. Sem nenhum dos dois, é só leitura. A linha não tem hover nem canto, porque sempre fica dentro de uma lista ou de um painel; o foco aparece em volta dela. O leitor de tela lê o texto da linha inteira; a mídia e os · são decorativos.',
       },
     },
   },
@@ -51,7 +53,7 @@ const meta = {
     value: { control: "text", description: "O valor, à direita." },
     valueTone: {
       control: "inline-radio",
-      options: ["default", "success", "caution", "struck"],
+      options: ["default", "success", "caution", "danger", "struck"],
       description:
         "A cor do valor: default; success para dinheiro que entra; caution para algo em aberto; struck (riscado) para o que já foi resolvido ou desfeito.",
       table: { defaultValue: { summary: "default" } },
@@ -263,6 +265,162 @@ export const LongText: Story = {
             </>
           }
           onClick={() => {}}
+        />
+      </List>
+    </Card>
+  ),
+};
+
+/** Uma linha do histórico, com "Ver o que mudou" que abre a lista de mudanças embaixo. */
+function HistoryRow({
+  who,
+  text,
+  when,
+  value,
+  changes,
+}: {
+  who: string;
+  text: string;
+  when: string[];
+  value?: string;
+  changes: [string, string, string][];
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <ListItem
+      multiline
+      media={<Avatar size="lg" name={who} />}
+      title={
+        <>
+          {who} <span className="text-body-md">{text}</span>
+        </>
+      }
+      description={when}
+      value={value}
+      extra={
+        <div className="flex flex-col gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            iconRight={<IconChevronDown className={open ? "rotate-180" : undefined} />}
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className="-ml-3 self-start"
+          >
+            {open ? "Esconder o que mudou" : "Ver o que mudou"}
+          </Button>
+          {open ? (
+            <dl className="flex flex-col gap-1.5 rounded-lg bg-neutral-subtle p-3 text-body-sm">
+              {changes.map(([label, before, after]) => (
+                <div key={label}>
+                  <dt className="text-subtle">{label}</dt>
+                  <dd className="text-default">
+                    <span className="text-subtle line-through">{before}</span> → {after}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+        </div>
+      }
+    />
+  );
+}
+
+export const Multiline: Story = {
+  name: "Frase longa e conteúdo embaixo",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Com multiline, o título e a descrição quebram linha em vez de cortar, e a mídia e o valor ficam no topo. O extra vai embaixo da linha, alinhado com o texto: aqui, o "Ver o que mudou" do histórico, que abre a lista de mudanças.',
+      },
+    },
+  },
+  render: () => (
+    <Card padding="lg" className="w-md">
+      <List>
+        <HistoryRow
+          who="Lucas"
+          text="editou Mercado: mudou o valor e passou de Individual para Casal"
+          when={["10:32", "Gasto"]}
+          value="R$ 230,00"
+          changes={[
+            ["Valor", "R$ 200,00", "R$ 230,00"],
+            ["Divisão", "Individual", "Casal"],
+          ]}
+        />
+        <HistoryRow
+          who="Ali"
+          text="lançou Aluguel no Nubank Ali, dividido em valores livres"
+          when={["Ontem", "Conta fixa"]}
+          value="R$ 1.424,80"
+          changes={[["Pago com", "Não informado", "Nubank Ali"]]}
+        />
+      </List>
+    </Card>
+  ),
+};
+
+const panels = ["Últimos gastos", "Provisões", "Vendas", "Orçamento"];
+
+export const Reorder: Story = {
+  name: "Reordenar",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Para arrastar, passe o ref e o style do arrastar (o do dnd-kit, por exemplo) ao ListItem e ponha a alça na action: um IconButton sm com IconGripVertical. Enquanto arrasta, dragging faz a linha subir: fundo de sobreposição, sombra e canto de 8px. O fundo passa 16px de cada lado, então o texto e a alça não saem do lugar. Aqui, Provisões está sendo arrastada.",
+      },
+    },
+  },
+  render: () => (
+    <Card padding="lg" className="w-sm">
+      <List>
+        {panels.map((name) => (
+          <ListItem
+            key={name}
+            title={name}
+            dragging={name === "Provisões"}
+            action={
+              <IconButton
+                size="sm"
+                aria-label={`Mover ${name}`}
+                icon={<IconGripVertical />}
+                className="cursor-grab"
+              />
+            }
+          />
+        ))}
+      </List>
+    </Card>
+  ),
+};
+
+export const ValueTones: Story = {
+  name: "Mais e menos",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "success para o que soma (+) e danger para o que tira (−), como no detalhe de um saldo. O sinal fica no texto: a cor nunca é o único aviso.",
+      },
+    },
+  },
+  render: () => (
+    <Card padding="lg" className="w-sm">
+      <List>
+        <ListItem
+          title="Mercado"
+          description="Lucas pagou"
+          value="+ R$ 115,00"
+          valueTone="success"
+        />
+        <ListItem
+          title="Pagamento do Ali"
+          description="Pix"
+          value="− R$ 500,00"
+          valueTone="danger"
         />
       </List>
     </Card>

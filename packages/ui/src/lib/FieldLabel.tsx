@@ -16,6 +16,11 @@ interface FieldLabelProps {
   /** Ajuda extra num Toggletip no fim do label. */
   info?: ReactNode;
   disabled?: boolean;
+  /**
+   * Campo obrigatório: um "*" na cor de erro depois do texto. O "*" é só visual; quem avisa o
+   * leitor de tela é o `aria-required` do campo.
+   */
+  required?: boolean;
   /** Classes do texto do label, por exemplo outro estilo de texto. */
   className?: string;
 }
@@ -24,15 +29,34 @@ interface FieldLabelProps {
  * Label dos campos (Input e Textarea), com o ícone de info opcional no fim. O ícone fica ao
  * lado do `<label>`, não dentro: dentro, o clique nele também focaria o campo.
  */
-export function FieldLabel({ htmlFor, id, children, info, disabled, className }: FieldLabelProps) {
+export function FieldLabel({
+  htmlFor,
+  id,
+  children,
+  info,
+  disabled,
+  required,
+  className,
+}: FieldLabelProps) {
   const classes = cn("text-label-md", disabled ? "text-disabled" : "text-default", className);
+  const text = required ? (
+    <>
+      {children}
+      <span aria-hidden="true" data-slot="required" className="text-danger">
+        {" "}
+        *
+      </span>
+    </>
+  ) : (
+    children
+  );
   const label = htmlFor ? (
     <LabelRoot htmlFor={htmlFor} id={id} className={classes}>
-      {children}
+      {text}
     </LabelRoot>
   ) : (
     <span id={id} className={classes}>
-      {children}
+      {text}
     </span>
   );
   if (!info) return label;

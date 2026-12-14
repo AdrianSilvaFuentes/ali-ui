@@ -46,6 +46,7 @@ export {
   type MultiSelectProps,
 } from "./multi-select/MultiSelect.tsx";
 export { NumberInput, type NumberInputProps } from "./number-input/NumberInput.tsx";
+export { Panel, type PanelProps } from "./panel/Panel.tsx";
 export {
   RadioGroup,
   RadioGroupItem,

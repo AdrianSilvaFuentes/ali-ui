@@ -187,6 +187,7 @@ describe("valueTone", () => {
     ["default", ["text-default"]],
     ["success", ["text-success"]],
     ["caution", ["text-caution"]],
+    ["danger", ["text-danger"]],
     ["struck", ["text-subtle", "line-through"]],
   ] as const)("%s pinta o valor com %s", (tone, classes) => {
     render(
@@ -196,6 +197,113 @@ describe("valueTone", () => {
     );
     const { className } = screen.getByText("R$ 5,19");
     for (const c of classes) expect(className).toContain(c);
+  });
+});
+
+describe("multiline", () => {
+  it("o título e a descrição quebram linha, e a linha se alinha ao topo", () => {
+    render(
+      <List>
+        <ListItem
+          multiline
+          title="Lucas lançou Mercado, R$ 230,00, Casal, no Nubank"
+          description={["10:32", "Gasto"]}
+          value="R$ 230,00"
+          action={<button type="button">Ação</button>}
+        />
+      </List>,
+    );
+    const title = screen.getByText(/Lucas lançou/);
+    expect(title.className).not.toContain("truncate");
+    expect(screen.getByText("10:32").closest("[class*='text-body-sm']")?.className).toContain(
+      "flex-wrap",
+    );
+    expect(screen.getByRole("listitem").firstElementChild?.className).toContain("items-start");
+    expect(screen.getByRole("button", { name: "Ação" }).parentElement?.className).toContain(
+      "self-start",
+    );
+  });
+
+  it("sem multiline o título corta, e a linha fica centralizada", () => {
+    render(
+      <List>
+        <ListItem title="Uber" />
+      </List>,
+    );
+    expect(screen.getByText("Uber").className).toContain("truncate");
+    expect(screen.getByRole("listitem").firstElementChild?.className).toContain("items-center");
+  });
+});
+
+describe("extra", () => {
+  it("fica embaixo da linha, fora do botão, alinhado com o texto depois da mídia", async () => {
+    const onClick = vi.fn();
+    const onExtra = vi.fn();
+    render(
+      <List>
+        <ListItem
+          media={<Avatar size="lg" name="Lucas" />}
+          title="Lucas lançou Mercado"
+          onClick={onClick}
+          extra={
+            <button type="button" onClick={onExtra}>
+              Ver o que mudou
+            </button>
+          }
+        />
+      </List>,
+    );
+    const extraButton = screen.getByRole("button", { name: "Ver o que mudou" });
+    expect(screen.getByRole("button", { name: /Lucas lançou/ }).contains(extraButton)).toBe(false);
+    const slot = extraButton.closest("[data-slot=extra]");
+    expect(slot?.className).toContain("pl-14");
+    await userEvent.click(extraButton);
+    expect(onExtra).toHaveBeenCalledOnce();
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("sem mídia, começa na borda", () => {
+    render(
+      <List>
+        <ListItem title="Item" extra={<p>Mais</p>} />
+      </List>,
+    );
+    expect(screen.getByText("Mais").closest("[data-slot=extra]")?.className).not.toContain("pl-14");
+  });
+});
+
+describe("arrastar", () => {
+  it("passa ref e style para o item da lista", () => {
+    let node: HTMLLIElement | null = null;
+    render(
+      <List>
+        <ListItem
+          ref={(el) => {
+            node = el;
+          }}
+          style={{ transform: "translateY(4px)" }}
+          title="Vendas"
+        />
+      </List>,
+    );
+    const li = screen.getByRole("listitem");
+    expect(node).toBe(li);
+    expect(li.style.transform).toBe("translateY(4px)");
+  });
+
+  it("arrastando, a linha sobe por cima das outras", () => {
+    render(
+      <List>
+        <ListItem dragging title="Vendas" />
+        <ListItem title="Orçamento" />
+      </List>,
+    );
+    const [dragged, other] = screen.getAllByRole("listitem");
+    expect(dragged?.dataset.dragging).toBe("true");
+    for (const c of ["bg-surface-overlay", "shadow-overlay", "z-10", "-mx-4", "px-4"])
+      expect(dragged?.className).toContain(c);
+    expect(other?.dataset.dragging).toBeUndefined();
+    expect(other?.className).not.toContain("shadow-overlay");
   });
 });
 

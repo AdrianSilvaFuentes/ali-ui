@@ -58,6 +58,11 @@ export interface InputProps
    * cabe na ajuda abaixo do campo. Precisa de `label`.
    */
   labelInfo?: ReactNode;
+  /**
+   * Campo obrigatório: mostra um "*" vermelho depois do label e avisa o leitor de tela
+   * (`aria-required`). Não usa a validação do navegador: quem avisa o que falta é o formulário.
+   */
+  required?: boolean;
   /** Texto de ajuda abaixo do campo, lido pelo leitor de tela junto com o label. */
   description?: ReactNode;
   /** Mensagem de erro. Marca o campo como inválido e aparece com ícone, não só em vermelho. */
@@ -100,6 +105,7 @@ export function Input({
   size,
   label,
   labelInfo,
+  required,
   description,
   error,
   iconLeft,
@@ -121,7 +127,7 @@ export function Input({
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       {label ? (
-        <FieldLabel htmlFor={inputId} info={labelInfo} disabled={disabled}>
+        <FieldLabel htmlFor={inputId} info={labelInfo} required={required} disabled={disabled}>
           {label}
         </FieldLabel>
       ) : null}
@@ -139,6 +145,7 @@ export function Input({
           disabled={disabled}
           readOnly={readOnly}
           aria-invalid={invalid || undefined}
+          aria-required={required || undefined}
           aria-describedby={
             [describedBy, descriptionId, errorId].filter(Boolean).join(" ") || undefined
           }
